@@ -268,6 +268,24 @@ Complete parameter lists, return schemas, configuration options, and advanced wo
 - **[API Reference](docs/REFERENCE.md)** - Complete tool reference, parameters, return values, and configuration
 - **[Architecture](docs/ARCHITECTURE.md)** - Design decisions and system overview
 
+## Running with Docker
+
+Build and run the MCP server in a container:
+
+```bash
+docker compose up -d
+```
+
+The server is available at `http://localhost:9000/mcp`. Point your MCP client at that URL.
+
+**ComfyUI:** Run ComfyUI separately (on the host or in another container). The default `COMFYUI_URL` is `http://host.docker.internal:8188`, so if ComfyUI is on your host it should work. Override if needed:
+
+```bash
+COMFYUI_URL=http://192.168.1.100:8188 docker compose up -d
+```
+
+Or set `COMFYUI_URL` in a `.env` file next to `docker-compose.yaml`.
+
 ## Project Structure
 
 ```
@@ -296,7 +314,7 @@ comfyui-mcp-server/
 
 ## Notes
 
-- The server binds to localhost by default. Do not expose it publicly without authentication or a reverse proxy.
+- The server binds to `127.0.0.1:9000` by default. Set `COMFY_MCP_HOST=0.0.0.0` (e.g. in Docker) to listen on all interfaces; use `COMFY_MCP_PORT` to change the port. Do not expose it publicly without authentication or a reverse proxy.
 - Ensure your models exist in `<ComfyUI_dir>/models/checkpoints/`
 - Server uses **streamable-http** transport (HTTP-based, not WebSocket)
 - Workflows are auto-discovered - no code changes needed
@@ -316,8 +334,8 @@ comfyui-mcp-server/
 - Check server logs for specific error messages
 
 **Client can't connect:**
-- Verify server shows "Server running at http://127.0.0.1:9000/mcp" in the console
-- Test server directly: `curl http://127.0.0.1:9000/mcp` (should return MCP response)
+- Verify server shows the endpoint (e.g. `http://127.0.0.1:9000/mcp` or `http://0.0.0.0:9000/mcp` if using Docker)
+- Test server directly: `curl http://<host>:<port>/mcp` (should return MCP response; use the host/port from the server banner)
 - Check `.mcp.json` is in project root (or correct location for your client)
 - Try both `"type": "streamable-http"` and `"type": "http"` - both are supported
 - For Cursor-specific issues, see [docs/MCP_CONFIG_README.md](docs/MCP_CONFIG_README.md)

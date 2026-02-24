@@ -1,0 +1,35 @@
+# ComfyUI MCP Server - Docker Compose
+#
+# Start:  docker compose up -d
+# Logs:   docker compose logs -f
+# Stop:   docker compose down
+#
+# The server will be available at http://localhost:9000/mcp
+# Point your MCP client (e.g. Cursor) at that URL.
+#
+# ComfyUI: Run ComfyUI separately (or in another container). Set COMFYUI_URL
+# to where ComfyUI is reachable from this container:
+#   - ComfyUI on host: use host.docker.internal (Mac/Windows) or extra_hosts (Linux)
+#   - ComfyUI in another container: use the service name and port, e.g. http://comfyui:8188
+
+services:
+  comfyui-mcp-server:
+    build: .
+    ports:
+      - "9000:9000"
+    environment:
+      # Bind to all interfaces inside the container
+      COMFY_MCP_HOST: "0.0.0.0"
+      COMFY_MCP_PORT: "9000"
+      # ComfyUI URL: change if your ComfyUI runs elsewhere
+      # On host machine (Mac/Windows): http://host.docker.internal:8188
+      # On host (Linux): use network_mode: host or add extra_hosts below
+      COMFYUI_URL: "${COMFYUI_URL:-http://host.docker.internal:8188}"
+      # Optional: workflow dir, asset TTL, output root
+      # COMFY_MCP_WORKFLOW_DIR: /app/workflows
+      # COMFY_MCP_ASSET_TTL_HOURS: "24"
+      # COMFYUI_OUTPUT_ROOT: /path/inside/container
+    # Allow resolving host.docker.internal on Linux (no-op on Mac/Windows)
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped

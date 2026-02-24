@@ -27,7 +27,7 @@ Cursor connects to a running server via HTTP. This allows the server to run inde
    ```bash
    python server.py
    ```
-   The server will start on `http://127.0.0.1:9000/mcp`
+   The server will start on `http://127.0.0.1:9000/mcp` by default. To listen on all interfaces (e.g. in Docker), set `COMFY_MCP_HOST=0.0.0.0` and optionally `COMFY_MCP_PORT` to change the port.
 
 2. Add the configuration above to Cursor's MCP config file
 
