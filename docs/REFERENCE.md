@@ -1225,6 +1225,8 @@ Create `~/.config/comfy-mcp/config.json` for persistent defaults:
 - `COMFYUI_URL`: ComfyUI server URL (default: `http://localhost:8188`)
 - `COMFY_MCP_WORKFLOW_DIR`: Workflow directory path (default: `./workflows`)
 - `COMFY_MCP_ASSET_TTL_HOURS`: Asset expiration time in hours (default: 24)
+- `COMFY_MCP_HOST`: Bind address for streamable-http transport (default: `127.0.0.1`). Use `0.0.0.0` in Docker to accept connections from other containers/hosts.
+- `COMFY_MCP_PORT`: Port for streamable-http transport (default: `9000`)
 
 **Default Values:**
 - `COMFY_MCP_DEFAULT_IMAGE_MODEL`: Default image model name

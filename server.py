@@ -43,6 +43,11 @@ COMFYUI_MAX_DELAY = 16  # Maximum delay in seconds
 # Publish configuration (optional env var for COMFYUI_OUTPUT_ROOT only)
 COMFYUI_OUTPUT_ROOT = os.getenv("COMFYUI_OUTPUT_ROOT")
 
+# MCP server bind address (for streamable-http transport)
+# Use COMFY_MCP_HOST=0.0.0.0 in Docker to accept connections from other containers/hosts
+MCP_HOST = os.getenv("COMFY_MCP_HOST", "127.0.0.1")
+MCP_PORT = int(os.getenv("COMFY_MCP_PORT", "9000"))
+
 
 def print_startup_banner():
     """Print a nice startup banner for the server."""
@@ -52,6 +57,7 @@ def print_startup_banner():
     print(f"  Connecting to ComfyUI at: {COMFYUI_URL}")
     print(f"  Workflow directory: {WORKFLOW_DIR}")
     print(f"  Asset TTL: {ASSET_TTL_HOURS} hours")
+    print(f"  MCP bind address: {MCP_HOST}:{MCP_PORT} (set COMFY_MCP_HOST/COMFY_MCP_PORT to override)")
     print("=" * 70 + "\n")
 
 
@@ -181,12 +187,12 @@ async def app_lifespan(server: FastMCP) -> AsyncIterator[AppContext]:
 
 
 # Initialize FastMCP with lifespan and port configuration
-# Using port 9000 for consistency with previous version
+# Host/port can be overridden via COMFY_MCP_HOST and COMFY_MCP_PORT (e.g. 0.0.0.0 in Docker)
 # Enable stateless_http to avoid requiring session management
 mcp = FastMCP(
     "ComfyUI_MCP_Server",
     lifespan=app_lifespan,
-    port=9000,
+    port=MCP_PORT,
     stateless_http=True
 )
 
@@ -225,12 +231,15 @@ if __name__ == "__main__":
         print("[+] Server Ready".center(70))
         print("=" * 70)
         print(f"  Transport: streamable-http")
-        print(f"  Endpoint: http://127.0.0.1:9000/mcp")
+        print(f"  Endpoint: http://{MCP_HOST}:{MCP_PORT}/mcp")
         print(f"[+] ComfyUI verified at: {COMFYUI_URL}")
         print("=" * 70 + "\n")
-        logger.info("Starting MCP server with streamable-http transport on http://127.0.0.1:9000/mcp")
+        logger.info("Starting MCP server with streamable-http transport on http://%s:%s/mcp", MCP_HOST, MCP_PORT)
         logger.info(f"ComfyUI verified at: {COMFYUI_URL}")
         try:
-            mcp.run(transport="streamable-http")
+            mcp.run(transport="streamable-http", host=MCP_HOST, port=MCP_PORT)
         except KeyboardInterrupt:
             print("\n[*] Server stopped.")
+        except Exception as e:
+            logger.error(f"Error starting MCP server: {e}")
+            sys.exit(1)
